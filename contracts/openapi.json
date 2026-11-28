@@ -173,14 +173,17 @@
         "responses": { "201": { "description": "Estación creada" } }
       }
     },
+    "/estaciones/{id}": {
+      "patch": { "tags": ["RF-03 Estaciones"], "security": [{ "bearerAuth": [] }], "summary": "Editar datos o ubicación de una estación", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Estación actualizada" } } }
+    },
     "/estaciones/{id}/historial": {
-      "get": { "tags": ["RF-03 Estaciones"], "summary": "Consultar historial de mediciones y meteorología por estación", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Historial completo" } } }
+      "get": { "tags": ["RF-03 Estaciones"], "security": [{ "bearerAuth": [] }], "summary": "Consultar historial de mediciones y meteorología por estación", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Historial completo" } } }
     },
     "/estaciones/{id}/estado": {
       "patch": { "tags": ["RF-03 Estaciones"], "security": [{ "bearerAuth": [] }], "summary": "Activar o desactivar estación", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Estado actualizado" } } }
     },
     "/mediciones": {
-      "get": { "tags": ["RF-04 Contaminantes"], "summary": "Consultar mediciones por contaminante, estación o fecha", "responses": { "200": { "description": "Lista de mediciones reales" } } },
+      "get": { "tags": ["RF-04 Contaminantes"], "security": [{ "bearerAuth": [] }], "summary": "Consultar mediciones por contaminante, estación o fecha", "responses": { "200": { "description": "Lista de mediciones reales" } } },
       "post": {
         "tags": ["RF-04 Contaminantes"],
         "security": [{ "bearerAuth": [] }],
@@ -189,11 +192,15 @@
         "responses": { "201": { "description": "Medición guardada" } }
       }
     },
+    "/mediciones/{id}": {
+      "patch": { "tags": ["RF-04 Contaminantes"], "security": [{ "bearerAuth": [] }], "summary": "Editar o corregir una medición registrada", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Medición corregida" } } },
+      "delete": { "tags": ["RF-04 Contaminantes"], "security": [{ "bearerAuth": [] }], "summary": "Eliminar una medición (Solo Administrador)", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Medición eliminada" } } }
+    },
     "/mediciones/importar": {
-      "post": { "tags": ["RF-04 Contaminantes"], "security": [{ "bearerAuth": [] }], "summary": "Importar mediciones desde CSV o Excel", "responses": { "201": { "description": "Lote importado y validado" } } }
+      "post": { "tags": ["RF-04 Contaminantes"], "security": [{ "bearerAuth": [] }], "summary": "Importar mediciones desde archivo CSV o Excel (.xlsx)", "responses": { "201": { "description": "Lote importado y validado" } } }
     },
     "/meteorologia": {
-      "get": { "tags": ["RF-05 Meteorología"], "summary": "Consultar historial meteorológico y correlación con contaminantes", "responses": { "200": { "description": "Observaciones meteorológicas" } } },
+      "get": { "tags": ["RF-05 Meteorología"], "security": [{ "bearerAuth": [] }], "summary": "Consultar historial meteorológico", "responses": { "200": { "description": "Observaciones meteorológicas" } } },
       "post": {
         "tags": ["RF-05 Meteorología"],
         "security": [{ "bearerAuth": [] }],
@@ -201,6 +208,15 @@
         "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MeteorologiaInput" } } } },
         "responses": { "201": { "description": "Observación guardada" } }
       }
+    },
+    "/meteorologia/importar": {
+      "post": { "tags": ["RF-05 Meteorología"], "security": [{ "bearerAuth": [] }], "summary": "Importar observaciones meteorológicas desde CSV o Excel (.xlsx)", "responses": { "201": { "description": "Lote meteorológico importado" } } }
+    },
+    "/umbrales": {
+      "get": { "tags": ["RF-04 / RF-07 Umbrales"], "security": [{ "bearerAuth": [] }], "summary": "Consultar rangos configurables y escalas de colores", "responses": { "200": { "description": "Lista de umbrales" } } }
+    },
+    "/umbrales/{id}": {
+      "patch": { "tags": ["RF-04 / RF-07 Umbrales"], "security": [{ "bearerAuth": [] }], "summary": "Configurar rango válido máximo o umbrales (Solo Administrador)", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "200": { "description": "Umbral actualizado" } } }
     },
     "/calc/interpolar": {
       "post": {

@@ -5,14 +5,20 @@ import path from 'path';
 import swaggerUi from 'swagger-ui-express';
 import { env } from './config/env';
 import { createAuthMiddleware, TokenBlacklist } from './middleware/auth';
+import { MonitoringRepository } from './repositories/monitoring.repository';
+import { PrismaMonitoringRepository } from './repositories/prisma-monitoring.repository';
 import { PrismaUserRepository } from './repositories/prisma-user.repository';
 import { UserRepository } from './repositories/user.repository';
 import { createAuthRouter } from './routes/auth.routes';
+import { createMonitoringRouter } from './routes/monitoring.routes';
 import { createUsersRouter } from './routes/users.routes';
 import { AppError, AuthService } from './services/auth.service';
+import { ImportService } from './services/import.service';
+import { MonitoringService } from './services/monitoring.service';
 
 export interface AppDependencies {
   userRepo?: UserRepository;
+  monitoringRepo?: MonitoringRepository;
   blacklist?: TokenBlacklist;
   jwtSecret?: string;
   jwtExpiresIn?: string;
@@ -22,11 +28,14 @@ export interface AppDependencies {
 export function createApp(deps: AppDependencies = {}) {
   const app = express();
   const userRepo = deps.userRepo ?? new PrismaUserRepository();
+  const monitoringRepo = deps.monitoringRepo ?? new PrismaMonitoringRepository();
   const blacklist = deps.blacklist ?? new TokenBlacklist();
   const jwtSecret = deps.jwtSecret ?? env.jwtSecret;
   const jwtExpiresIn = deps.jwtExpiresIn ?? env.jwtExpiresIn;
 
   const authService = new AuthService(userRepo, blacklist, jwtSecret, jwtExpiresIn);
+  const monitoringService = new MonitoringService(monitoringRepo);
+  const importService = new ImportService(monitoringService);
   const requireAuth = createAuthMiddleware(jwtSecret, blacklist, userRepo);
 
   app.use(
@@ -49,6 +58,7 @@ export function createApp(deps: AppDependencies = {}) {
 
   app.use('/api/v1/auth', createAuthRouter(authService, requireAuth));
   app.use('/api/v1', createUsersRouter(authService, requireAuth));
+  app.use('/api/v1', createMonitoringRouter(monitoringService, importService, requireAuth));
 
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (err instanceof AppError) {

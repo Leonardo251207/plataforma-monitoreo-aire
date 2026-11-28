@@ -45,7 +45,7 @@ model ZonaEstudio {
   nombre          String                   @db.VarChar(120)
   descripcion     String?
   poligonoGeojson Json                     @map("poligono_geojson")
-  geom            Unsupported("geometry(Polygon, 4326)")
+  geom            Unsupported("geometry(Polygon, 4326)")?
   areaKm2         Float?                   @map("area_km2")
   creadoPor       String?                  @map("creado_por") @db.Uuid
   createdAt       DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -66,7 +66,7 @@ model PuntoGeografico {
   latitud       Float
   longitud      Float
   elevacionMsnm Float        @map("elevacion_msnm")
-  geom          Unsupported("geometry(PointZ, 4326)")
+  geom          Unsupported("geometry(PointZ, 4326)")?
   origenArchivo String       @default("manual") @map("origen_archivo") @db.VarChar(40)
   createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
   zona          ZonaEstudio? @relation(fields: [zonaId], references: [id], onDelete: Cascade)
