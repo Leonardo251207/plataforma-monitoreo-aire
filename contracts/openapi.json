@@ -247,7 +247,13 @@
       "get": { "tags": ["RF-08 Análisis Temporal"], "summary": "Comparar concentraciones entre dos o más fechas o periodos", "responses": { "200": { "description": "Comparativa temporal y deltas" } } }
     },
     "/reportes/generar": {
-      "post": { "tags": ["RF-09 Reportes"], "security": [{ "bearerAuth": [] }], "summary": "Generar reporte por contaminante, estación o zona crítica (PDF/CSV)", "responses": { "200": { "description": "Archivo o resumen del reporte" } } }
+      "post": { "tags": ["RF-09 Reportes"], "security": [{ "bearerAuth": [] }], "summary": "Generar reporte por contaminante, estación o zonas críticas (PDF/CSV/JSON)", "responses": { "200": { "description": "Archivo binario PDF/CSV o resumen JSON" } } }
+    },
+    "/reportes/exportar-mapa": {
+      "post": { "tags": ["RF-06 / RF-09 Exportación"], "security": [{ "bearerAuth": [] }], "summary": "Exportar mapa de contaminación como imagen PNG o documento PDF", "responses": { "200": { "description": "Archivo binario PNG o PDF" } } }
+    },
+    "/reportes/historial": {
+      "get": { "tags": ["RF-09 Reportes"], "security": [{ "bearerAuth": [] }], "summary": "Consultar historial de reportes y mapas exportados", "responses": { "200": { "description": "Lista de auditoría" } } }
     }
   }
 }

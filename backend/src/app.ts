@@ -7,20 +7,25 @@ import { env } from './config/env';
 import { createAuthMiddleware, TokenBlacklist } from './middleware/auth';
 import { MonitoringRepository } from './repositories/monitoring.repository';
 import { PrismaMonitoringRepository } from './repositories/prisma-monitoring.repository';
+import { PrismaReportRepository } from './repositories/prisma-report.repository';
 import { PrismaUserRepository } from './repositories/prisma-user.repository';
+import { ReportRepository } from './repositories/report.repository';
 import { UserRepository } from './repositories/user.repository';
 import { createAuthRouter } from './routes/auth.routes';
 import { createAnalysisRouter } from './routes/analysis.routes';
 import { createMonitoringRouter } from './routes/monitoring.routes';
+import { createReportsRouter } from './routes/reports.routes';
 import { createUsersRouter } from './routes/users.routes';
 import { AppError, AuthService } from './services/auth.service';
 import { CorrelationService } from './services/correlation.service';
 import { ImportService } from './services/import.service';
 import { MonitoringService } from './services/monitoring.service';
+import { ReportService } from './services/report.service';
 
 export interface AppDependencies {
   userRepo?: UserRepository;
   monitoringRepo?: MonitoringRepository;
+  reportRepo?: ReportRepository;
   blacklist?: TokenBlacklist;
   jwtSecret?: string;
   jwtExpiresIn?: string;
@@ -31,6 +36,7 @@ export function createApp(deps: AppDependencies = {}) {
   const app = express();
   const userRepo = deps.userRepo ?? new PrismaUserRepository();
   const monitoringRepo = deps.monitoringRepo ?? new PrismaMonitoringRepository();
+  const reportRepo = deps.reportRepo ?? new PrismaReportRepository();
   const blacklist = deps.blacklist ?? new TokenBlacklist();
   const jwtSecret = deps.jwtSecret ?? env.jwtSecret;
   const jwtExpiresIn = deps.jwtExpiresIn ?? env.jwtExpiresIn;
@@ -39,6 +45,7 @@ export function createApp(deps: AppDependencies = {}) {
   const monitoringService = new MonitoringService(monitoringRepo);
   const importService = new ImportService(monitoringService);
   const correlationService = new CorrelationService(monitoringRepo);
+  const reportService = new ReportService(monitoringRepo, reportRepo);
   const requireAuth = createAuthMiddleware(jwtSecret, blacklist, userRepo);
 
   app.use(
@@ -63,6 +70,7 @@ export function createApp(deps: AppDependencies = {}) {
   app.use('/api/v1', createUsersRouter(authService, requireAuth));
   app.use('/api/v1', createMonitoringRouter(monitoringService, importService, requireAuth));
   app.use('/api/v1', createAnalysisRouter(correlationService, requireAuth));
+  app.use('/api/v1', createReportsRouter(reportService, requireAuth));
 
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (err instanceof AppError) {
