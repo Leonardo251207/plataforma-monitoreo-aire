@@ -1,0 +1,156 @@
+.terrain-canvas-shell {
+  --terrain3d-border: #334155;
+  --terrain3d-text-secondary: #94a3b8;
+  --terrain3d-accent: #38bdf8;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  overflow: hidden;
+  background: #0b1120;
+  color: #f1f5f9;
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.terrain-canvas-shell,
+.terrain-canvas-shell * {
+  box-sizing: border-box;
+}
+
+.terrain-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.terrain-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.terrain-empty-overlay,
+.terrain-loading-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  pointer-events: none;
+  padding: 1.5rem;
+}
+
+.terrain-loading-overlay {
+  background: rgba(7, 12, 23, 0.68);
+  backdrop-filter: blur(4px);
+  font-size: 0.9rem;
+  color: #e2e8f0;
+}
+
+.terrain-empty-card {
+  max-width: 440px;
+  text-align: center;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid var(--terrain3d-border);
+  border-radius: 14px;
+  padding: 1.5rem 1.75rem;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.terrain-empty-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+}
+
+.terrain-empty-card h2 {
+  margin: 0.75rem 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.terrain-empty-card p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--terrain3d-text-secondary);
+  line-height: 1.55;
+}
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 3px solid rgba(148, 163, 184, 0.25);
+  border-top-color: var(--terrain3d-accent);
+  animation: terrain3d-spin 0.8s linear infinite;
+}
+
+@keyframes terrain3d-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.north-badge {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid var(--terrain3d-border);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #cbd5e1;
+  pointer-events: none;
+}
+
+.elevation-legend {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid var(--terrain3d-border);
+  border-radius: 10px;
+  padding: 0.65rem 0.75rem;
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+.legend-title {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  margin-bottom: 0.5rem;
+}
+
+.legend-body {
+  display: flex;
+  align-items: stretch;
+  gap: 0.55rem;
+}
+
+.legend-bar {
+  width: 14px;
+  height: 132px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.legend-labels {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 0.73rem;
+  font-variant-numeric: tabular-nums;
+  color: #e2e8f0;
+}
