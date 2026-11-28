@@ -1,0 +1,208 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API Plataforma de Monitoreo de Contaminación del Aire",
+    "version": "1.0.0",
+    "description": "Contrato oficial entre Backend (Leonardo), Motor 3D/Cálculo (Ian) y Frontend Web (Santos). Cubre RF-01 a RF-10."
+  },
+  "servers": [
+    { "url": "http://localhost:4000/api/v1", "description": "Backend Principal (Leonardo)" },
+    { "url": "http://localhost:8000/api/v1/calc", "description": "Motor 3D e Interpolación (Ian)" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "RolNombre": {
+        "type": "string",
+        "enum": ["Administrador", "Tecnico", "Analista", "Consulta"]
+      },
+      "Contaminante": {
+        "type": "string",
+        "enum": ["PM2.5", "PM10", "NO2", "SO2", "CO", "O3"]
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": { "type": "string", "format": "email" },
+          "password": { "type": "string", "minLength": 6 }
+        }
+      },
+      "AuthResponse": {
+        "type": "object",
+        "properties": {
+          "token": { "type": "string" },
+          "usuario": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "format": "uuid" },
+              "nombre": { "type": "string" },
+              "email": { "type": "string" },
+              "rol": { "$ref": "#/components/schemas/RolNombre" }
+            }
+          }
+        }
+      },
+      "EstacionInput": {
+        "type": "object",
+        "required": ["codigo", "nombre", "ubicacionTexto", "latitud", "longitud", "elevacionMsnm"],
+        "properties": {
+          "codigo": { "type": "string", "example": "SINAICA-SAC" },
+          "nombre": { "type": "string", "example": "Santiago Acahualtepec" },
+          "descripcion": { "type": "string" },
+          "ubicacionTexto": { "type": "string" },
+          "zonaId": { "type": "string", "format": "uuid", "nullable": true },
+          "latitud": { "type": "number", "minimum": -90, "maximum": 90 },
+          "longitud": { "type": "number", "minimum": -180, "maximum": 180 },
+          "elevacionMsnm": { "type": "number", "minimum": -500, "maximum": 9000 },
+          "activa": { "type": "boolean", "default": true }
+        }
+      },
+      "MedicionInput": {
+        "type": "object",
+        "required": ["estacionId", "contaminante", "valor", "unidad", "fechaHora"],
+        "properties": {
+          "estacionId": { "type": "string", "format": "uuid" },
+          "contaminante": { "$ref": "#/components/schemas/Contaminante" },
+          "valor": { "type": "number", "minimum": 0 },
+          "unidad": { "type": "string", "enum": ["ug/m3", "ppm"] },
+          "fechaHora": { "type": "string", "format": "date-time" },
+          "origen": { "type": "string", "enum": ["manual", "csv", "excel"], "default": "manual" }
+        }
+      },
+      "MeteorologiaInput": {
+        "type": "object",
+        "required": ["estacionId", "fechaHora", "temperaturaC", "velocidadViento", "unidadViento", "direccionGrados", "direccionCardinal"],
+        "properties": {
+          "estacionId": { "type": "string", "format": "uuid" },
+          "fechaHora": { "type": "string", "format": "date-time" },
+          "temperaturaC": { "type": "number", "minimum": -60, "maximum": 65 },
+          "velocidadViento": { "type": "number", "minimum": 0, "maximum": 250 },
+          "unidadViento": { "type": "string", "enum": ["m/s", "km/h"] },
+          "direccionGrados": { "type": "number", "minimum": 0, "maximum": 359.99 },
+          "direccionCardinal": { "type": "string", "enum": ["N", "NE", "E", "SE", "S", "SO", "O", "NO"] }
+        }
+      },
+      "InterpolacionRequest": {
+        "type": "object",
+        "required": ["contaminante", "metodo", "fechaHora", "resolucionGrid", "estaciones"],
+        "properties": {
+          "zonaId": { "type": "string", "format": "uuid", "nullable": true },
+          "contaminante": { "$ref": "#/components/schemas/Contaminante" },
+          "metodo": { "type": "string", "enum": ["IDW", "KRIGING"] },
+          "fechaHora": { "type": "string", "format": "date-time" },
+          "resolucionGrid": { "type": "integer", "minimum": 10, "maximum": 200, "default": 40 },
+          "potenciaIdw": { "type": "number", "default": 2.0 },
+          "variograma": { "type": "string", "enum": ["spherical", "exponential", "gaussian"], "default": "spherical" },
+          "estaciones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["estacionId", "latitud", "longitud", "elevacionMsnm", "valorReal"],
+              "properties": {
+                "estacionId": { "type": "string" },
+                "codigo": { "type": "string" },
+                "latitud": { "type": "number" },
+                "longitud": { "type": "number" },
+                "elevacionMsnm": { "type": "number" },
+                "valorReal": { "type": "number" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "tags": ["RF-10 Seguridad"],
+        "summary": "Iniciar sesión y obtener JWT",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequest" } } } },
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AuthResponse" } } } } }
+      }
+    },
+    "/auth/logout": {
+      "post": { "tags": ["RF-10 Seguridad"], "security": [{ "bearerAuth": [] }], "summary": "Cerrar sesión", "responses": { "200": { "description": "Sesión cerrada" } } }
+    },
+    "/usuarios": {
+      "get": { "tags": ["RF-10 Seguridad"], "security": [{ "bearerAuth": [] }], "summary": "Listar usuarios y roles (Solo Administrador)", "responses": { "200": { "description": "Lista de usuarios" } } },
+      "post": { "tags": ["RF-10 Seguridad"], "security": [{ "bearerAuth": [] }], "summary": "Crear usuario y asignar rol", "responses": { "201": { "description": "Usuario creado" } } }
+    },
+    "/geo/zonas": {
+      "get": { "tags": ["RF-01 Geografía"], "summary": "Listar polígonos de zonas de estudio", "responses": { "200": { "description": "Zonas GeoJSON" } } },
+      "post": { "tags": ["RF-01 Geografía"], "security": [{ "bearerAuth": [] }], "summary": "Registrar zona de estudio mediante polígono", "responses": { "201": { "description": "Zona creada" } } }
+    },
+    "/geo/validar-coordenadas": {
+      "post": { "tags": ["RF-01 Geografía"], "summary": "Validar latitud, longitud y elevación", "responses": { "200": { "description": "Resultado de validación" } } }
+    },
+    "/dem/importar": {
+      "post": { "tags": ["RF-02 Terreno 3D"], "security": [{ "bearerAuth": [] }], "summary": "Importar y procesar archivo DEM para malla 3D", "responses": { "201": { "description": "DEM procesado con elevación min/max y malla" } } }
+    },
+    "/dem/{id}/malla-3d": {
+      "get": { "tags": ["RF-02 Terreno 3D"], "summary": "Obtener malla tridimensional del terreno", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Vértices y elevaciones 3D" } } }
+    },
+    "/estaciones": {
+      "get": { "tags": ["RF-03 Estaciones"], "summary": "Listar estaciones de monitoreo (filtrable por activa)", "responses": { "200": { "description": "Lista de estaciones" } } },
+      "post": {
+        "tags": ["RF-03 Estaciones"],
+        "security": [{ "bearerAuth": [] }],
+        "summary": "Registrar estación de monitoreo",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EstacionInput" } } } },
+        "responses": { "201": { "description": "Estación creada" } }
+      }
+    },
+    "/estaciones/{id}/historial": {
+      "get": { "tags": ["RF-03 Estaciones"], "summary": "Consultar historial de mediciones y meteorología por estación", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Historial completo" } } }
+    },
+    "/estaciones/{id}/estado": {
+      "patch": { "tags": ["RF-03 Estaciones"], "security": [{ "bearerAuth": [] }], "summary": "Activar o desactivar estación", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Estado actualizado" } } }
+    },
+    "/mediciones": {
+      "get": { "tags": ["RF-04 Contaminantes"], "summary": "Consultar mediciones por contaminante, estación o fecha", "responses": { "200": { "description": "Lista de mediciones reales" } } },
+      "post": {
+        "tags": ["RF-04 Contaminantes"],
+        "security": [{ "bearerAuth": [] }],
+        "summary": "Registrar medición manual de contaminante",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MedicionInput" } } } },
+        "responses": { "201": { "description": "Medición guardada" } }
+      }
+    },
+    "/mediciones/importar": {
+      "post": { "tags": ["RF-04 Contaminantes"], "security": [{ "bearerAuth": [] }], "summary": "Importar mediciones desde CSV o Excel", "responses": { "201": { "description": "Lote importado y validado" } } }
+    },
+    "/meteorologia": {
+      "get": { "tags": ["RF-05 Meteorología"], "summary": "Consultar historial meteorológico y correlación con contaminantes", "responses": { "200": { "description": "Observaciones meteorológicas" } } },
+      "post": {
+        "tags": ["RF-05 Meteorología"],
+        "security": [{ "bearerAuth": [] }],
+        "summary": "Registrar temperatura y viento",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MeteorologiaInput" } } } },
+        "responses": { "201": { "description": "Observación guardada" } }
+      }
+    },
+    "/calc/interpolar": {
+      "post": {
+        "tags": ["RF-06 Interpolación Espacial"],
+        "summary": "Ejecutar interpolación IDW o Kriging (marca esEstimacion=true)",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/InterpolacionRequest" } } } },
+        "responses": { "200": { "description": "Malla estimada, varianza y estadísticas min/max/prom" } }
+      }
+    },
+    "/analisis/zonas-criticas": {
+      "get": { "tags": ["RF-07 Zonas Críticas"], "summary": "Identificar zonas críticas, ranking de estaciones y umbrales", "responses": { "200": { "description": "Puntos críticos y estadísticas" } } }
+    },
+    "/analisis/comparar-fechas": {
+      "get": { "tags": ["RF-08 Análisis Temporal"], "summary": "Comparar concentraciones entre dos o más fechas o periodos", "responses": { "200": { "description": "Comparativa temporal y deltas" } } }
+    },
+    "/reportes/generar": {
+      "post": { "tags": ["RF-09 Reportes"], "security": [{ "bearerAuth": [] }], "summary": "Generar reporte por contaminante, estación o zona crítica (PDF/CSV)", "responses": { "200": { "description": "Archivo o resumen del reporte" } } }
+    }
+  }
+}

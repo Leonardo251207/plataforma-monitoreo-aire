@@ -1,0 +1,202 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Role {
+  id           Int       @id @default(autoincrement())
+  nombre       String    @unique @db.VarChar(30)
+  descripcion  String
+  permisosJson Json      @default("{}") @map("permisos_json")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  usuarios     Usuario[]
+
+  @@map("roles")
+}
+
+model Usuario {
+  id                   String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nombre               String                    @db.VarChar(120)
+  email                String                    @unique @db.VarChar(160)
+  passwordHash         String                    @map("password_hash")
+  rolId                Int                       @map("rol_id")
+  activo               Boolean                   @default(true)
+  ultimoAcceso         DateTime?                 @map("ultimo_acceso") @db.Timestamptz(6)
+  createdAt            DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  rol                  Role                      @relation(fields: [rolId], references: [id])
+  zonasCreadas         ZonaEstudio[]
+  modelosDem           ModeloDem[]
+  mediciones           MedicionContaminante[]
+  meteorologia         VariableMeteorologica[]
+  interpolaciones      EjecucionInterpolacion[]
+  reportes             ReporteGenerado[]
+
+  @@index([rolId], map: "idx_usuarios_rol")
+  @@map("usuarios")
+}
+
+model ZonaEstudio {
+  id              String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nombre          String                   @db.VarChar(120)
+  descripcion     String?
+  poligonoGeojson Json                     @map("poligono_geojson")
+  geom            Unsupported("geometry(Polygon, 4326)")
+  areaKm2         Float?                   @map("area_km2")
+  creadoPor       String?                  @map("creado_por") @db.Uuid
+  createdAt       DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(6)
+  creador         Usuario?                 @relation(fields: [creadoPor], references: [id], onDelete: SetNull)
+  puntos          PuntoGeografico[]
+  modelosDem      ModeloDem[]
+  estaciones      EstacionMonitoreo[]
+  interpolaciones EjecucionInterpolacion[]
+
+  @@map("zonas_estudio")
+}
+
+model PuntoGeografico {
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  zonaId        String?      @map("zona_id") @db.Uuid
+  etiqueta      String?      @db.VarChar(120)
+  latitud       Float
+  longitud      Float
+  elevacionMsnm Float        @map("elevacion_msnm")
+  geom          Unsupported("geometry(PointZ, 4326)")
+  origenArchivo String       @default("manual") @map("origen_archivo") @db.VarChar(40)
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  zona          ZonaEstudio? @relation(fields: [zonaId], references: [id], onDelete: Cascade)
+
+  @@index([zonaId], map: "idx_puntos_geo_zona")
+  @@map("puntos_geograficos")
+}
+
+model ModeloDem {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  zonaId         String?      @map("zona_id") @db.Uuid
+  nombre         String       @db.VarChar(140)
+  formatoOrigen  String       @map("formato_origen") @db.VarChar(30)
+  resolucionM    Float        @map("resolucion_m")
+  filas          Int
+  columnas       Int
+  bboxJson       Json         @map("bbox_json")
+  elevacionMin   Float        @map("elevacion_min")
+  elevacionMax   Float        @map("elevacion_max")
+  mallaElevacion Json         @map("malla_elevacion")
+  subidoPor      String?      @map("subido_por") @db.Uuid
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  zona           ZonaEstudio? @relation(fields: [zonaId], references: [id], onDelete: SetNull)
+  autor          Usuario?     @relation(fields: [subidoPor], references: [id], onDelete: SetNull)
+
+  @@map("modelos_dem")
+}
+
+model EstacionMonitoreo {
+  id             String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  codigo         String                  @unique @db.VarChar(32)
+  nombre         String                  @db.VarChar(140)
+  descripcion    String?
+  ubicacionTexto String                  @map("ubicacion_texto") @db.VarChar(200)
+  zonaId         String?                 @map("zona_id") @db.Uuid
+  latitud        Float
+  longitud       Float
+  elevacionMsnm  Float                   @map("elevacion_msnm")
+  geom           Unsupported("geometry(PointZ, 4326)")
+  activa         Boolean                 @default(true)
+  createdAt      DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
+  zona           ZonaEstudio?            @relation(fields: [zonaId], references: [id], onDelete: SetNull)
+  mediciones     MedicionContaminante[]
+  meteorologia   VariableMeteorologica[]
+
+  @@index([activa], map: "idx_estaciones_activa")
+  @@map("estaciones_monitoreo")
+}
+
+model MedicionContaminante {
+  id            String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  estacionId    String            @map("estacion_id") @db.Uuid
+  contaminante  String            @db.VarChar(10)
+  valor         Float
+  unidad        String            @db.VarChar(10)
+  fechaHora     DateTime          @map("fecha_hora") @db.Timestamptz(6)
+  origen        String            @default("manual") @db.VarChar(20)
+  registradoPor String?           @map("registrado_por") @db.Uuid
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  estacion      EstacionMonitoreo @relation(fields: [estacionId], references: [id], onDelete: Cascade)
+  autor         Usuario?          @relation(fields: [registradoPor], references: [id], onDelete: SetNull)
+
+  @@unique([estacionId, contaminante, fechaHora])
+  @@index([estacionId, fechaHora(sort: Desc)], map: "idx_mediciones_est_fecha")
+  @@index([contaminante, fechaHora(sort: Desc)], map: "idx_mediciones_cont_fecha")
+  @@map("mediciones_contaminantes")
+}
+
+model VariableMeteorologica {
+  id                String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  estacionId        String            @map("estacion_id") @db.Uuid
+  fechaHora         DateTime          @map("fecha_hora") @db.Timestamptz(6)
+  temperaturaC      Float             @map("temperatura_c")
+  velocidadViento   Float             @map("velocidad_viento")
+  unidadViento      String            @default("km/h") @map("unidad_viento") @db.VarChar(6)
+  direccionGrados   Float             @map("direccion_grados")
+  direccionCardinal String            @map("direccion_cardinal") @db.VarChar(3)
+  registradoPor     String?           @map("registrado_por") @db.Uuid
+  createdAt         DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  estacion          EstacionMonitoreo @relation(fields: [estacionId], references: [id], onDelete: Cascade)
+  autor             Usuario?          @relation(fields: [registradoPor], references: [id], onDelete: SetNull)
+
+  @@unique([estacionId, fechaHora])
+  @@index([estacionId, fechaHora(sort: Desc)], map: "idx_meteo_est_fecha")
+  @@map("variables_meteorologicas")
+}
+
+model UmbralContaminacion {
+  id             Int    @id @default(autoincrement())
+  contaminante   String @db.VarChar(10)
+  nivel          String @db.VarChar(30)
+  valorMin       Float  @map("valor_min")
+  valorMax       Float  @map("valor_max")
+  unidad         String @db.VarChar(10)
+  colorHex       String @map("color_hex") @db.Char(7)
+  rangoValidoMax Float  @map("rango_valido_max")
+
+  @@unique([contaminante, nivel])
+  @@map("umbrales_contaminacion")
+}
+
+model EjecucionInterpolacion {
+  id               String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  zonaId           String?      @map("zona_id") @db.Uuid
+  contaminante     String       @db.VarChar(10)
+  metodo           String       @db.VarChar(12)
+  fechaHora        DateTime     @map("fecha_hora") @db.Timestamptz(6)
+  parametrosJson   Json         @default("{}") @map("parametros_json")
+  esEstimacion     Boolean      @default(true) @map("es_estimacion")
+  estadisticasJson Json         @map("estadisticas_json")
+  mallaResultado   Json         @map("malla_resultado")
+  generadoPor      String?      @map("generado_por") @db.Uuid
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  zona             ZonaEstudio? @relation(fields: [zonaId], references: [id], onDelete: SetNull)
+  autor            Usuario?     @relation(fields: [generadoPor], references: [id], onDelete: SetNull)
+
+  @@index([contaminante, fechaHora(sort: Desc)], map: "idx_interp_cont_fecha")
+  @@map("ejecuciones_interpolacion")
+}
+
+model ReporteGenerado {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tipoReporte String   @map("tipo_reporte") @db.VarChar(40)
+  formato     String   @db.VarChar(10)
+  filtrosJson Json     @default("{}") @map("filtros_json")
+  generadoPor String?  @map("generado_por") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  autor       Usuario? @relation(fields: [generadoPor], references: [id], onDelete: SetNull)
+
+  @@map("reportes_generados")
+}
