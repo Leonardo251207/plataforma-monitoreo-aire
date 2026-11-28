@@ -1,0 +1,7 @@
+codigo_estacion,fecha_hora,temperatura_c,velocidad_viento,unidad_viento,direccion_grados,direccion_cardinal
+SINAICA-SAC,2026-11-28T18:00:00Z,23.1,8.5,km/h,45,NE
+SINAICA-MER,2026-11-28T18:00:00Z,23.5,9.2,km/h,50,NE
+SINAICA-XAL,2026-11-28T18:00:00Z,22.9,7.1,km/h,40,NE
+SINAICA-TLA,2026-11-28T18:00:00Z,22.1,10.4,km/h,35,NE
+SINAICA-PED,2026-11-28T18:00:00Z,21.4,12.8,km/h,220,SO
+SINAICA-AJM,2026-11-28T18:00:00Z,18.2,17.6,km/h,225,SO

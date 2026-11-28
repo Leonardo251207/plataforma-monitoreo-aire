@@ -10,9 +10,11 @@ import { PrismaMonitoringRepository } from './repositories/prisma-monitoring.rep
 import { PrismaUserRepository } from './repositories/prisma-user.repository';
 import { UserRepository } from './repositories/user.repository';
 import { createAuthRouter } from './routes/auth.routes';
+import { createAnalysisRouter } from './routes/analysis.routes';
 import { createMonitoringRouter } from './routes/monitoring.routes';
 import { createUsersRouter } from './routes/users.routes';
 import { AppError, AuthService } from './services/auth.service';
+import { CorrelationService } from './services/correlation.service';
 import { ImportService } from './services/import.service';
 import { MonitoringService } from './services/monitoring.service';
 
@@ -36,6 +38,7 @@ export function createApp(deps: AppDependencies = {}) {
   const authService = new AuthService(userRepo, blacklist, jwtSecret, jwtExpiresIn);
   const monitoringService = new MonitoringService(monitoringRepo);
   const importService = new ImportService(monitoringService);
+  const correlationService = new CorrelationService(monitoringRepo);
   const requireAuth = createAuthMiddleware(jwtSecret, blacklist, userRepo);
 
   app.use(
@@ -59,6 +62,7 @@ export function createApp(deps: AppDependencies = {}) {
   app.use('/api/v1/auth', createAuthRouter(authService, requireAuth));
   app.use('/api/v1', createUsersRouter(authService, requireAuth));
   app.use('/api/v1', createMonitoringRouter(monitoringService, importService, requireAuth));
+  app.use('/api/v1', createAnalysisRouter(correlationService, requireAuth));
 
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (err instanceof AppError) {

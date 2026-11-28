@@ -226,6 +226,20 @@
         "responses": { "200": { "description": "Malla estimada, varianza y estadísticas min/max/prom" } }
       }
     },
+    "/analisis/meteorologia-contaminacion": {
+      "get": {
+        "tags": ["RF-05 Meteorología"],
+        "security": [{ "bearerAuth": [] }],
+        "summary": "Calcular correlación estadística (Pearson, regresión lineal y rosa de viento) entre temperatura/viento y concentraciones",
+        "parameters": [
+          { "name": "contaminante", "in": "query", "schema": { "$ref": "#/components/schemas/Contaminante" } },
+          { "name": "estacionId", "in": "query", "schema": { "type": "string" } },
+          { "name": "desde", "in": "query", "schema": { "type": "string", "format": "date-time" } },
+          { "name": "hasta", "in": "query", "schema": { "type": "string", "format": "date-time" } }
+        ],
+        "responses": { "200": { "description": "Correlación de temperatura, velocidad del viento, resumen direccional y puntos emparejados" } }
+      }
+    },
     "/analisis/zonas-criticas": {
       "get": { "tags": ["RF-07 Zonas Críticas"], "summary": "Identificar zonas críticas, ranking de estaciones y umbrales", "responses": { "200": { "description": "Puntos críticos y estadísticas" } } }
     },

@@ -1,5 +1,11 @@
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import {
+  buildSeedDemGrid,
+  generateHistoricalSeries,
+  SEED_STATIONS,
+  SEED_ZONE,
+} from '../src/db/realistic-seed-data';
 
 const prisma = new PrismaClient();
 
@@ -65,9 +71,10 @@ async function main() {
     { nombre: 'Santos (Consulta)', email: 'consulta@aire.local', rol: 'Consulta' },
   ];
 
+  let adminId: string | null = null;
   for (const u of demoUsers) {
     const role = await prisma.role.findUniqueOrThrow({ where: { nombre: u.rol } });
-    await prisma.usuario.upsert({
+    const user = await prisma.usuario.upsert({
       where: { email: u.email },
       update: {},
       create: {
@@ -78,9 +85,115 @@ async function main() {
         activo: true,
       },
     });
+    if (u.rol === 'Administrador') adminId = user.id;
   }
 
-  console.log('Seed RF-10 completado: 4 roles y 4 usuarios demo listos (password: Aire2026!)');
+  // Zona de estudio PostGIS (idempotente)
+  const existingZone = await prisma.zonaEstudio.findFirst({
+    where: { nombre: SEED_ZONE.nombre },
+  });
+
+  let zonaId: string;
+  if (!existingZone) {
+    const geojsonStr = JSON.stringify(SEED_ZONE.poligonoGeojson);
+    const insertedZones = await prisma.$queryRaw<Array<{ id: string }>>`
+      INSERT INTO zonas_estudio (nombre, descripcion, poligono_geojson, geom, area_km2, creado_por)
+      VALUES (
+        ${SEED_ZONE.nombre},
+        ${SEED_ZONE.descripcion},
+        ${geojsonStr}::jsonb,
+        ST_SetSRID(ST_GeomFromGeoJSON(${geojsonStr}), 4326),
+        ${SEED_ZONE.areaKm2},
+        ${adminId}::uuid
+      )
+      RETURNING id
+    `;
+    zonaId = insertedZones[0].id;
+  } else {
+    zonaId = existingZone.id;
+  }
+
+  // Modelo Digital de Elevación (DEM) 20x20
+  const dem = buildSeedDemGrid();
+  const existingDem = await prisma.modeloDem.findFirst({ where: { nombre: dem.nombre } });
+  if (!existingDem) {
+    await prisma.modeloDem.create({
+      data: {
+        zonaId,
+        nombre: dem.nombre,
+        formatoOrigen: dem.formatoOrigen,
+        resolucionM: dem.resolucionM,
+        filas: dem.filas,
+        columnas: dem.columnas,
+        bboxJson: dem.bboxJson,
+        elevacionMin: dem.elevacionMin,
+        elevacionMax: dem.elevacionMax,
+        mallaElevacion: dem.mallaElevacion,
+        subidoPor: adminId,
+      },
+    });
+  }
+
+  // Estaciones SINAICA
+  const stationIdByCode = new Map<string, string>();
+  for (const st of SEED_STATIONS) {
+    const found = await prisma.estacionMonitoreo.findUnique({ where: { codigo: st.codigo } });
+    if (found) {
+      stationIdByCode.set(st.codigo, found.id);
+    } else {
+      const inserted = await prisma.$queryRaw<Array<{ id: string }>>`
+        INSERT INTO estaciones_monitoreo (
+          codigo, nombre, descripcion, ubicacion_texto, zona_id, latitud, longitud, elevacion_msnm, activa
+        ) VALUES (
+          ${st.codigo},
+          ${st.nombre},
+          ${st.descripcion},
+          ${st.ubicacionTexto},
+          ${zonaId}::uuid,
+          ${st.latitud},
+          ${st.longitud},
+          ${st.elevacionMsnm},
+          TRUE
+        )
+        RETURNING id
+      `;
+      stationIdByCode.set(st.codigo, inserted[0].id);
+    }
+  }
+
+  // Series históricas de contaminantes y meteorología
+  const { measurements, meteorology } = generateHistoricalSeries();
+
+  await prisma.medicionContaminante.createMany({
+    data: measurements.map((m) => ({
+      estacionId: stationIdByCode.get(m.codigoEstacion)!,
+      contaminante: m.contaminante,
+      valor: m.valor,
+      unidad: m.unidad,
+      fechaHora: m.fechaHora,
+      origen: 'csv',
+      registradoPor: adminId,
+    })),
+    skipDuplicates: true,
+  });
+
+  await prisma.variableMeteorologica.createMany({
+    data: meteorology.map((w) => ({
+      estacionId: stationIdByCode.get(w.codigoEstacion)!,
+      fechaHora: w.fechaHora,
+      temperaturaC: w.temperaturaC,
+      velocidadViento: w.velocidadViento,
+      unidadViento: w.unidadViento,
+      direccionGrados: w.direccionGrados,
+      direccionCardinal: w.direccionCardinal,
+      registradoPor: adminId,
+    })),
+    skipDuplicates: true,
+  });
+
+  console.log(
+    `Seed T10 completo: 4 roles, 4 usuarios, 1 zona, 1 DEM 20x20, ${SEED_STATIONS.length} estaciones SINAICA, ${measurements.length} mediciones y ${meteorology.length} registros meteorológicos.`
+  );
 }
 
 main()
