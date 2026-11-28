@@ -1,0 +1,9 @@
+{
+  "puntos": [
+    { "latitud": 19.3, "longitud": -99.2, "elevacionMsnm": 2200 },
+    { "latitud": 19.3, "longitud": -99.0, "elevacionMsnm": 2210 },
+    { "latitud": 19.5, "longitud": -99.2, "elevacionMsnm": 2220 },
+    { "latitud": 19.5, "longitud": -99.0, "elevacionMsnm": 2230 },
+    { "latitud": 19.4, "longitud": -99.1, "elevacionMsnm": 2250 }
+  ]
+}
