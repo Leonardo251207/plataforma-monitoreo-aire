@@ -129,11 +129,26 @@
       }
     },
     "/auth/logout": {
-      "post": { "tags": ["RF-10 Seguridad"], "security": [{ "bearerAuth": [] }], "summary": "Cerrar sesión", "responses": { "200": { "description": "Sesión cerrada" } } }
+      "post": { "tags": ["RF-10 Seguridad"], "security": [{ "bearerAuth": [] }], "summary": "Cerrar sesión e invalidar JWT", "responses": { "200": { "description": "Sesión cerrada" } } }
+    },
+    "/auth/me": {
+      "get": { "tags": ["RF-10 Seguridad"], "security": [{ "bearerAuth": [] }], "summary": "Obtener perfil y permisos del usuario autenticado", "responses": { "200": { "description": "Perfil actual" } } }
+    },
+    "/auth/me/password": {
+      "patch": { "tags": ["RF-10 Seguridad"], "security": [{ "bearerAuth": [] }], "summary": "Cambiar contraseña propia", "responses": { "200": { "description": "Contraseña actualizada" } } }
+    },
+    "/roles": {
+      "get": { "tags": ["RF-10 Seguridad"], "security": [{ "bearerAuth": [] }], "summary": "Listar los 4 roles del sistema", "responses": { "200": { "description": "Lista de roles" } } }
     },
     "/usuarios": {
       "get": { "tags": ["RF-10 Seguridad"], "security": [{ "bearerAuth": [] }], "summary": "Listar usuarios y roles (Solo Administrador)", "responses": { "200": { "description": "Lista de usuarios" } } },
       "post": { "tags": ["RF-10 Seguridad"], "security": [{ "bearerAuth": [] }], "summary": "Crear usuario y asignar rol", "responses": { "201": { "description": "Usuario creado" } } }
+    },
+    "/usuarios/{id}": {
+      "patch": { "tags": ["RF-10 Seguridad"], "security": [{ "bearerAuth": [] }], "summary": "Actualizar nombre, correo, rol o estado activo de un usuario (Solo Administrador)", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Usuario actualizado" } } }
+    },
+    "/usuarios/{id}/password": {
+      "patch": { "tags": ["RF-10 Seguridad"], "security": [{ "bearerAuth": [] }], "summary": "Restablecer contraseña de un usuario (Solo Administrador)", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Contraseña actualizada" } } }
     },
     "/geo/zonas": {
       "get": { "tags": ["RF-01 Geografía"], "summary": "Listar polígonos de zonas de estudio", "responses": { "200": { "description": "Zonas GeoJSON" } } },
