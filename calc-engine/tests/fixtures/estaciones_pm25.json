@@ -1,0 +1,59 @@
+{
+  "zonaId": null,
+  "contaminante": "PM2.5",
+  "metodo": "IDW",
+  "fechaHora": "2026-11-22T18:00:00Z",
+  "resolucionGrid": 40,
+  "potenciaIdw": 2.0,
+  "variograma": "spherical",
+  "estaciones": [
+    {
+      "estacionId": "SINAICA-SAC",
+      "codigo": "SINAICA-SAC",
+      "latitud": 19.3456,
+      "longitud": -99.0094,
+      "elevacionMsnm": 2245,
+      "valorReal": 33.5
+    },
+    {
+      "estacionId": "SINAICA-MER",
+      "codigo": "SINAICA-MER",
+      "latitud": 19.4246,
+      "longitud": -99.1196,
+      "elevacionMsnm": 2240,
+      "valorReal": 30.2
+    },
+    {
+      "estacionId": "SINAICA-XAL",
+      "codigo": "SINAICA-XAL",
+      "latitud": 19.526,
+      "longitud": -99.0824,
+      "elevacionMsnm": 2248,
+      "valorReal": 35.5
+    },
+    {
+      "estacionId": "SINAICA-TLA",
+      "codigo": "SINAICA-TLA",
+      "latitud": 19.5291,
+      "longitud": -99.2046,
+      "elevacionMsnm": 2285,
+      "valorReal": 28.1
+    },
+    {
+      "estacionId": "SINAICA-PED",
+      "codigo": "SINAICA-PED",
+      "latitud": 19.3251,
+      "longitud": -99.2041,
+      "elevacionMsnm": 2326,
+      "valorReal": 22.0
+    },
+    {
+      "estacionId": "SINAICA-AJM",
+      "codigo": "SINAICA-AJM",
+      "latitud": 19.2722,
+      "longitud": -99.2077,
+      "elevacionMsnm": 2548,
+      "valorReal": 13.4
+    }
+  ]
+}

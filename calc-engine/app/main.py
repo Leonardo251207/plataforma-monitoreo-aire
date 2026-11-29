@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import API_PREFIX, APP_TITLE, APP_VERSION, SERVICE_NAME
 from app.repositories.dem_store import ensure_data_dirs
-from app.routes import dem, geo
+from app.routes import calc, dem, geo
 
 
 @asynccontextmanager
@@ -41,6 +41,7 @@ app.add_middleware(
 
 app.include_router(geo.router, prefix=API_PREFIX)
 app.include_router(dem.router, prefix=API_PREFIX)
+app.include_router(calc.router, prefix=API_PREFIX)
 
 
 @app.get("/health", tags=["Sistema"])
