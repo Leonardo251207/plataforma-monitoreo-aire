@@ -1,0 +1,32 @@
+import { API_URL } from '../config';
+
+const TOKEN_KEY = 'aire_token';
+export const getToken = () => localStorage.getItem(TOKEN_KEY);
+export const setToken = (t: string | null) =>
+  t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY);
+
+export class ApiError extends Error {
+  constructor(public status: number, message: string) { super(message); }
+}
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  } catch {
+    throw new ApiError(0, 'No se pudo conectar con el servidor');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error ?? `Error ${res.status}`);
+  return data as T;
+}
+
+export const api = {
+  get: <T,>(p: string) => request<T>('GET', p),
+  post: <T,>(p: string, b?: unknown) => request<T>('POST', p, b),
+  patch: <T,>(p: string, b?: unknown) => request<T>('PATCH', p, b),
+  del: <T,>(p: string) => request<T>('DELETE', p),
+};

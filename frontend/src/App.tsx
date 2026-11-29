@@ -1,0 +1,30 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { useAuth } from './auth/AuthContext';
+import { NAV_ITEMS } from './auth/roles';
+import Layout from './components/Layout';
+import ProtectedRoute from './components/ProtectedRoute';
+import LoginPage from './pages/LoginPage';
+import MapPage from './pages/MapPage';
+import Placeholder from './pages/Placeholder';
+
+export default function App() {
+  const { user, loading } = useAuth();
+  if (loading) return <div className="center">Cargando…</div>;
+
+  return (
+    <Routes>
+      <Route path="/login" element={user ? <Navigate to="/mapa" replace /> : <LoginPage />} />
+      <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
+        <Route path="/mapa" element={<MapPage />} />
+        {NAV_ITEMS.filter((i) => i.path !== '/mapa').map((i) => (
+          <Route
+            key={i.path}
+            path={i.path}
+            element={<ProtectedRoute roles={i.roles}><Placeholder titulo={i.label} tarea={i.tarea} /></ProtectedRoute>}
+          />
+        ))}
+      </Route>
+      <Route path="*" element={<Navigate to={user ? '/mapa' : '/login'} replace />} />
+    </Routes>
+  );
+}
