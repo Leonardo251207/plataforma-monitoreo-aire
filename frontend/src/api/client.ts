@@ -24,7 +24,20 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   return data as T;
 }
 
+async function upload<T>(path: string, form: FormData): Promise<T> {
+  const headers: Record<string, string> = {};
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`; // sin Content-Type: el navegador agrega el boundary
+  let res: Response;
+  try { res = await fetch(`${API_URL}${path}`, { method: 'POST', headers, body: form }); }
+  catch { throw new ApiError(0, 'No se pudo conectar con el servidor'); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error ?? `Error ${res.status}`);
+  return data as T;
+}
+
 export const api = {
+  postForm: <T,>(p: string, f: FormData) => upload<T>(p, f),
   get: <T,>(p: string) => request<T>('GET', p),
   post: <T,>(p: string, b?: unknown) => request<T>('POST', p, b),
   patch: <T,>(p: string, b?: unknown) => request<T>('PATCH', p, b),
