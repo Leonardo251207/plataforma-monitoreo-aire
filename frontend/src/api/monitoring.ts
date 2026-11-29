@@ -1,10 +1,11 @@
 import { api } from './client';
 import { USE_MOCK } from '../config';
 import type { EstacionMonitoreo, Contaminante, UnidadContaminante } from '../types/contracts';
-import { MOCK_ULTIMOS, MOCK_UMBRALES } from '../data/mock';
-import { mockEstaciones } from '../data/mockStore';
+import { MOCK_UMBRALES } from '../data/mock';
+import { mockEstaciones, mockMediciones } from '../data/mockStore';
 
 export interface Umbral {
+  rangoValidoMax?: number;
   id: number; contaminante: Contaminante; nivel: string;
   valorMin: number; valorMax: number; unidad: UnidadContaminante; colorHex: string;
 }
@@ -24,13 +25,16 @@ export async function getUmbrales(c?: Contaminante): Promise<Umbral[]> {
 
 /** Último valor por estación para un contaminante (pendiente: confirmar con Leonardo el formato exacto de /mediciones). */
 export async function getUltimasMediciones(c: Contaminante): Promise<UltimaMedicion[]> {
-  try {
-    const r = await api.get<{ mediciones: UltimaMedicion[] }>(`/mediciones?contaminante=${encodeURIComponent(c)}&limit=500`);
+  const ultimas = (lista: { estacionId: string; contaminante: Contaminante; valor: number; fechaHora: string }[]) => {
     const last = new Map<string, UltimaMedicion>();
-    for (const m of r.mediciones) {
+    for (const m of lista) {
       const prev = last.get(m.estacionId);
       if (!prev || m.fechaHora > prev.fechaHora) last.set(m.estacionId, m);
     }
     return [...last.values()];
-  } catch (e) { if (USE_MOCK) return MOCK_ULTIMOS.filter((m) => m.contaminante === c); throw e; }
+  };
+  // Modo demo: usa las mediciones guardadas (incluye las capturadas o importadas).
+  if (USE_MOCK) return ultimas(mockMediciones().filter((x) => x.contaminante === c));
+  const r = await api.get<{ mediciones: UltimaMedicion[] }>(`/mediciones?contaminante=${encodeURIComponent(c)}&limit=500`);
+  return ultimas(r.mediciones);
 }
