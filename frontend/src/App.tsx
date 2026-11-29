@@ -6,6 +6,10 @@ import ProtectedRoute from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import MapPage from './pages/MapPage';
 import Placeholder from './pages/Placeholder';
+import UsuariosPage from './pages/UsuariosPage';
+import EstacionesPage from './pages/EstacionesPage';
+
+const PAGES: Record<string, JSX.Element> = { '/usuarios': <UsuariosPage />, '/estaciones': <EstacionesPage /> };
 
 export default function App() {
   const { user, loading } = useAuth();
@@ -20,7 +24,7 @@ export default function App() {
           <Route
             key={i.path}
             path={i.path}
-            element={<ProtectedRoute roles={i.roles}><Placeholder titulo={i.label} tarea={i.tarea} /></ProtectedRoute>}
+            element={<ProtectedRoute roles={i.roles}>{PAGES[i.path] ?? <Placeholder titulo={i.label} tarea={i.tarea} />}</ProtectedRoute>}
           />
         ))}
       </Route>
