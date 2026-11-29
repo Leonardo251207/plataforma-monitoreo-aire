@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Map, Users, RadioTower, ClipboardList, Layers, TriangleAlert, GitCompareArrows, LogOut, Menu, X, Wind } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { navForRole } from '../auth/roles';
+import { rolLabel } from '../utils/labels';
 
 const ICONS: Record<string, typeof Map> = {
   '/mapa': Map, '/usuarios': Users, '/estaciones': RadioTower, '/captura': ClipboardList,
@@ -40,7 +41,7 @@ export default function Layout() {
         </nav>
         <div className="user">
           <div className="avatar">{user.nombre.charAt(0)}</div>
-          <div className="user-info"><strong>{user.nombre}</strong><small>{user.rol}</small></div>
+          <div className="user-info"><strong>{user.nombre}</strong><small>{rolLabel(user.rol)}</small></div>
           <button className="icon-btn" onClick={logout} aria-label="Cerrar sesión" title="Cerrar sesión"><LogOut size={18} /></button>
         </div>
       </aside>

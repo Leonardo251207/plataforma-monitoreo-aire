@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import type { RolUsuario } from '../types/contracts';
 import { api, setToken, getToken, ApiError } from '../api/client';
 import { USE_MOCK } from '../config';
-import { MOCK_USERS, MOCK_PASSWORD } from '../data/mock';
+import { findMockUser, markMockLogin } from '../data/mockStore';
 
 export interface SessionUser { id: string; nombre: string; email: string; rol: RolUsuario }
 
@@ -35,11 +35,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (email: string, password: string) => {
     if (USE_MOCK) {
-      const u = MOCK_USERS.find((x) => x.email === email.trim().toLowerCase());
-      if (!u || password !== MOCK_PASSWORD) throw new ApiError(401, 'Credenciales inválidas');
+      const u = findMockUser(email.trim().toLowerCase(), password);
+      if (!u) throw new ApiError(401, 'Credenciales inválidas');
+      if (!u.activo) throw new ApiError(403, 'Usuario inactivo');
+      markMockLogin(u.id);
+      const sesion: SessionUser = { id: u.id, nombre: u.nombre, email: u.email, rol: u.rol };
       setToken('mock-token');
-      localStorage.setItem(USER_KEY, JSON.stringify(u));
-      setUser({ ...u });
+      localStorage.setItem(USER_KEY, JSON.stringify(sesion));
+      setUser(sesion);
       return;
     }
     const r = await api.post<{ token: string; usuario: SessionUser }>('/auth/login', { email, password });
