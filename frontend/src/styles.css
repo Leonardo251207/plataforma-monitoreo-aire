@@ -228,3 +228,13 @@ button.secondary.with-icon { display: inline-flex; align-items: center; gap: 6px
 .crit-list li { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 9px 12px; border: 1px solid #fecaca; background: #fef2f2; border-radius: 8px; font-size: 13px; }
 input.num { width: 96px; padding: 6px 8px; }
 @media (max-width: 900px) { .zc-grid { grid-template-columns: 1fr; } .stats.four { grid-template-columns: 1fr 1fr; } }
+
+/* ===== T15: comparación temporal ===== */
+.check { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; font-weight: 500; color: var(--muted); font-size: 13px; }
+.check input { width: auto; }
+.date-list { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.date-item { display: flex; align-items: center; gap: 8px; border: 1px solid; border-radius: 10px; padding: 6px 8px 6px 12px; background: var(--surface); }
+.date-item > i { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.date-item input { width: auto; border: 0; padding: 6px 4px; box-shadow: none; }
+.delta { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; color: var(--muted); }
+.delta.up { color: var(--danger); } .delta.down { color: #067647; }
