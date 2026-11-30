@@ -9,8 +9,9 @@ import Placeholder from './pages/Placeholder';
 import UsuariosPage from './pages/UsuariosPage';
 import EstacionesPage from './pages/EstacionesPage';
 import CapturaPage from './pages/captura/CapturaPage';
+import MapasContaminacionPage from './pages/MapasContaminacionPage';
 
-const PAGES: Record<string, JSX.Element> = { '/usuarios': <UsuariosPage />, '/estaciones': <EstacionesPage />, '/captura': <CapturaPage /> };
+const PAGES: Record<string, JSX.Element> = { '/usuarios': <UsuariosPage />, '/estaciones': <EstacionesPage />, '/captura': <CapturaPage />, '/mapas-contaminacion': <MapasContaminacionPage /> };
 
 export default function App() {
   const { user, loading } = useAuth();
