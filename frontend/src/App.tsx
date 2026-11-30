@@ -11,8 +11,9 @@ import EstacionesPage from './pages/EstacionesPage';
 import CapturaPage from './pages/captura/CapturaPage';
 import MapasContaminacionPage from './pages/MapasContaminacionPage';
 import ZonasCriticasPage from './pages/ZonasCriticasPage';
+import ComparacionPage from './pages/comparacion/ComparacionPage';
 
-const PAGES: Record<string, JSX.Element> = { '/usuarios': <UsuariosPage />, '/estaciones': <EstacionesPage />, '/captura': <CapturaPage />, '/mapas-contaminacion': <MapasContaminacionPage />, '/zonas-criticas': <ZonasCriticasPage /> };
+const PAGES: Record<string, JSX.Element> = { '/usuarios': <UsuariosPage />, '/estaciones': <EstacionesPage />, '/captura': <CapturaPage />, '/mapas-contaminacion': <MapasContaminacionPage />, '/zonas-criticas': <ZonasCriticasPage />, '/comparacion': <ComparacionPage /> };
 
 export default function App() {
   const { user, loading } = useAuth();
