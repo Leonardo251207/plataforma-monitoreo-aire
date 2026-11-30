@@ -69,8 +69,12 @@ export function createApp(deps: AppDependencies = {}) {
     res.status(200).json({ status: 'ok', service: 'monitoreo-aire-backend' });
   });
 
-  const openApiPath = path.resolve(__dirname, '../../contracts/openapi.json');
-  if (fs.existsSync(openApiPath)) {
+  const openApiCandidates = [
+    path.resolve(__dirname, '../contracts/openapi.json'),
+    path.resolve(__dirname, '../../contracts/openapi.json'),
+  ];
+  const openApiPath = openApiCandidates.find((p) => fs.existsSync(p));
+  if (openApiPath) {
     const openApiDoc = JSON.parse(fs.readFileSync(openApiPath, 'utf-8'));
     app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiDoc));
   }

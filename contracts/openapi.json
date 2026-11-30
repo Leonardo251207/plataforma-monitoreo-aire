@@ -6,7 +6,8 @@
     "description": "Contrato oficial entre Backend (Leonardo), Motor 3D/Cálculo (Ian) y Frontend Web (Santos). Cubre RF-01 a RF-10."
   },
   "servers": [
-    { "url": "http://localhost:4000/api/v1", "description": "Backend Principal (Leonardo)" },
+    { "url": "/api/v1", "description": "Servidor Actual (Producción / Local)" },
+    { "url": "http://localhost:4000/api/v1", "description": "Backend Local (Leonardo)" },
     { "url": "http://localhost:8000/api/v1/calc", "description": "Motor 3D e Interpolación (Ian)" }
   ],
   "components": {
