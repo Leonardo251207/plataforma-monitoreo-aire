@@ -206,3 +206,25 @@ button.sm { padding: 6px 10px; font-size: 13px; }
   .map-wrap { height: 60vh; min-height: 360px; }
   .maps-panel { border-left: 0; border-top: 1px solid var(--border); }
 }
+.aqi-bubble.crit { box-shadow: 0 0 0 4px rgba(220, 38, 38, .38), 0 2px 8px rgba(0,0,0,.28); }
+
+/* ===== T14: zonas críticas ===== */
+.btn-group { display: flex; gap: 8px; }
+button.secondary.with-icon { display: inline-flex; align-items: center; gap: 6px; }
+.card.controls { display: flex; flex-direction: column; gap: 12px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.controls-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.stats.four { grid-template-columns: repeat(4, 1fr); margin-bottom: 18px; }
+.stat span { font-size: 12px; color: var(--muted); }
+.zc-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; align-items: start; margin-bottom: 18px; }
+.zc-grid .card { margin-bottom: 0; }
+.zc-map { height: 400px; border-radius: 8px; border: 1px solid var(--border); margin-top: 8px; }
+.bar-cell { display: flex; align-items: center; gap: 8px; min-width: 120px; }
+.bar { flex: 1; height: 8px; background: #f3f4f6; border-radius: 999px; overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 999px; }
+.level { display: inline-flex; align-items: center; gap: 7px; }
+.level i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.crit-list { list-style: none; padding: 0; margin: 10px 0; display: flex; flex-direction: column; gap: 8px; }
+.crit-list li { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 9px 12px; border: 1px solid #fecaca; background: #fef2f2; border-radius: 8px; font-size: 13px; }
+input.num { width: 96px; padding: 6px 8px; }
+@media (max-width: 900px) { .zc-grid { grid-template-columns: 1fr; } .stats.four { grid-template-columns: 1fr 1fr; } }
