@@ -56,19 +56,22 @@ function mockInsertMeteo(i: MeteoInput): MeteoRow {
 }
 
 // ---------- Mediciones (RF-04) ----------
-export interface Filtros { estacionId?: string; contaminante?: Contaminante; limit?: number }
+export interface Filtros { estacionId?: string; contaminante?: Contaminante; desde?: string; hasta?: string; limit?: number }
 
 export async function listMediciones(f: Filtros = {}): Promise<MedicionRow[]> {
   const limit = f.limit ?? 200;
   if (USE_MOCK) {
     await delay();
     return mockMediciones()
-      .filter((m) => (!f.estacionId || m.estacionId === f.estacionId) && (!f.contaminante || m.contaminante === f.contaminante))
+      .filter((m) => (!f.estacionId || m.estacionId === f.estacionId) && (!f.contaminante || m.contaminante === f.contaminante)
+        && (!f.desde || m.fechaHora >= f.desde) && (!f.hasta || m.fechaHora <= f.hasta))
       .map(decorar).sort(byFechaDesc).slice(0, limit);
   }
   const qs = new URLSearchParams({ limit: String(limit) });
   if (f.estacionId) qs.set('estacionId', f.estacionId);
   if (f.contaminante) qs.set('contaminante', f.contaminante);
+  if (f.desde) qs.set('desde', f.desde);
+  if (f.hasta) qs.set('hasta', f.hasta);
   return (await api.get<{ mediciones: MedicionRow[] }>(`/mediciones?${qs}`)).mediciones.sort(byFechaDesc);
 }
 

@@ -1,6 +1,7 @@
 import type { Contaminante, EstacionMonitoreo, RolUsuario } from '../types/contracts';
 import type { MedicionRow, MeteoRow } from '../types/capture';
-import { MOCK_ESTACIONES, MOCK_PASSWORD, MOCK_USERS } from './mock';
+import type { Umbral } from '../api/monitoring';
+import { MOCK_ESTACIONES, MOCK_PASSWORD, MOCK_UMBRALES, MOCK_USERS } from './mock';
 
 // Persistencia del modo demo (VITE_USE_MOCK=true) en localStorage.
 export interface MockUser {
@@ -12,6 +13,7 @@ const KEY_U = 'aire_mock_usuarios';
 const KEY_E = 'aire_mock_estaciones';
 const KEY_M = 'aire_mock_mediciones';
 const KEY_W = 'aire_mock_meteo';
+const KEY_T = 'aire_mock_umbrales';
 
 function load<T>(key: string, seed: () => T[]): T[] {
   try {
@@ -70,3 +72,7 @@ export const mockMeteo = () =>
     }));
   });
 export const saveMockMeteo = (l: MeteoRow[]) => localStorage.setItem(KEY_W, JSON.stringify(l));
+
+// ---- Umbrales configurables (T14) ----
+export const mockUmbrales = () => load<Umbral>(KEY_T, () => MOCK_UMBRALES);
+export const saveMockUmbrales = (l: Umbral[]) => localStorage.setItem(KEY_T, JSON.stringify(l));

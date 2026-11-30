@@ -1,8 +1,8 @@
-import { api } from './client';
+import { api, ApiError } from './client';
 import { USE_MOCK } from '../config';
 import type { EstacionMonitoreo, Contaminante, UnidadContaminante } from '../types/contracts';
-import { MOCK_UMBRALES } from '../data/mock';
-import { mockEstaciones, mockMediciones } from '../data/mockStore';
+import { mockEstaciones, mockMediciones, mockUmbrales, saveMockUmbrales } from '../data/mockStore';
+import { validarUmbral } from '../utils/levels';
 
 export interface Umbral {
   rangoValidoMax?: number;
@@ -18,9 +18,23 @@ export async function getEstaciones(soloActivas = true): Promise<EstacionMonitor
 }
 
 export async function getUmbrales(c?: Contaminante): Promise<Umbral[]> {
-  try {
-    return (await api.get<{ umbrales: Umbral[] }>(`/umbrales${c ? `?contaminante=${encodeURIComponent(c)}` : ''}`)).umbrales;
-  } catch (e) { if (USE_MOCK) return MOCK_UMBRALES.filter((u) => !c || u.contaminante === c); throw e; }
+  if (USE_MOCK) return mockUmbrales().filter((u) => !c || u.contaminante === c);
+  return (await api.get<{ umbrales: Umbral[] }>(`/umbrales${c ? `?contaminante=${encodeURIComponent(c)}` : ''}`)).umbrales;
+}
+
+/** RF-07.2: configurar rangos de un nivel (solo Administrador). */
+export async function updateUmbral(id: number, patch: { valorMin?: number; valorMax?: number }): Promise<Umbral> {
+  if (USE_MOCK) {
+    const todos = mockUmbrales();
+    const cur = todos.find((u) => u.id === id);
+    if (!cur) throw new ApiError(404, 'Umbral no encontrado');
+    const err = validarUmbral(todos, id, patch.valorMin ?? cur.valorMin, patch.valorMax ?? cur.valorMax);
+    if (err) throw new ApiError(400, err);
+    const next = { ...cur, ...patch };
+    saveMockUmbrales(todos.map((u) => (u.id === id ? next : u)));
+    return next;
+  }
+  return (await api.patch<{ umbral: Umbral }>(`/umbrales/${id}`, patch)).umbral;
 }
 
 /** Último valor por estación para un contaminante (pendiente: confirmar con Leonardo el formato exacto de /mediciones). */
