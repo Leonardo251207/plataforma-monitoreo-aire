@@ -180,3 +180,29 @@ button.link:hover { text-decoration: underline; }
 .err-list .table.inner { margin-top: 0; }
 .err-list .table th { position: sticky; top: 0; }
 @media (max-width: 768px) { .grid-cards { grid-template-columns: 1fr; } .filters select { width: 100%; } .filters { width: 100%; } }
+
+/* ===== T11: mapas de contaminación interpolados ===== */
+.maps-page { display: flex; flex-direction: column; min-height: 100vh; }
+.map-toolbar.sub { gap: 10px; background: #fafafa; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { padding: 6px 14px; border: 0; background: transparent; color: var(--muted); font-weight: 600; }
+.seg button.on { background: var(--accent); color: #fff; }
+.inline { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; font-weight: 500; color: var(--muted); font-size: 13px; }
+.inline input, .inline select { width: auto; padding: 6px 8px; color: var(--text); }
+button.sm { padding: 6px 10px; font-size: 13px; }
+.maps-layout { flex: 1; display: grid; grid-template-columns: 1fr 320px; min-height: 0; }
+.map-wrap { position: relative; min-height: 520px; height: calc(100vh - 100px); }
+.map-wrap .map { height: 100%; width: 100%; }
+.map-badge { position: absolute; top: 12px; right: 12px; z-index: 500; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 600; box-shadow: var(--shadow); }
+.maps-panel { border-left: 1px solid var(--border); background: var(--surface); padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+.maps-panel h2 { margin: 0; font-size: 16px; font-weight: 650; }
+.maps-panel p { margin: 0; }
+.stats.two { grid-template-columns: 1fr 1fr; margin-bottom: 0; }
+.notice { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; background: var(--accent-soft); color: #1e40af; border: 1px solid #c7d7fe; padding: 9px 11px; border-radius: 8px; }
+.notice svg { flex-shrink: 0; margin-top: 1px; }
+.notice.warn { background: #fffaeb; color: #93370d; border-color: #fedf89; }
+@media (max-width: 900px) {
+  .maps-layout { grid-template-columns: 1fr; }
+  .map-wrap { height: 60vh; min-height: 360px; }
+  .maps-panel { border-left: 0; border-top: 1px solid var(--border); }
+}
