@@ -28,6 +28,111 @@
   height: 100%;
 }
 
+.terrain-labels-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.station-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.18rem 0.45rem;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #f8fafc;
+  font-size: 0.7rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+.station-label-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.station-label-code {
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.station-label-value {
+  font-variant-numeric: tabular-nums;
+  color: #bae6fd;
+}
+
+.terrain-tooltip {
+  position: absolute;
+  z-index: 20;
+  min-width: 185px;
+  padding: 0.55rem 0.7rem;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.38);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+  font-size: 0.76rem;
+  color: #e2e8f0;
+}
+
+.terrain-tooltip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.terrain-tooltip-pollutant {
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.terrain-tooltip-badge {
+  font-size: 0.64rem;
+  font-weight: 600;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+}
+
+.terrain-tooltip-value {
+  font-size: 1.02rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+  margin-bottom: 0.2rem;
+}
+
+.terrain-tooltip-value span {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: #cbd5e1;
+}
+
+.terrain-tooltip-row {
+  font-size: 0.73rem;
+  color: #cbd5e1;
+  margin-bottom: 0.15rem;
+}
+
+.terrain-tooltip-coords {
+  font-size: 0.69rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--terrain3d-text-secondary);
+}
+
 .terrain-empty-overlay,
 .terrain-loading-overlay {
   position: absolute;
@@ -153,4 +258,15 @@
   font-size: 0.73rem;
   font-variant-numeric: tabular-nums;
   color: #e2e8f0;
+}
+
+.legend-meta {
+  margin-top: 0.45rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.22);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.68rem;
+  color: var(--terrain3d-text-secondary);
 }

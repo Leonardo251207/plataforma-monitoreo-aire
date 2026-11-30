@@ -1,4 +1,11 @@
-import type { DemImportResponse, Malla3DResponse } from "../types";
+import type {
+  DemImportResponse,
+  InterpolacionRequest,
+  InterpolacionResponse,
+  Malla3DResponse,
+} from "../types";
+
+export const MAX_CELDAS_DEM = 400;
 
 const viteEnv = (import.meta as { env?: ImportMetaEnv }).env;
 
@@ -101,4 +108,23 @@ export async function cargarDemDesdeArchivo(
   const dem = await importarDem(archivo, nombre, maxCeldas);
   const malla = await obtenerMalla3D(dem.id);
   return { dem, malla };
+}
+
+export async function interpolar(
+  payload: InterpolacionRequest,
+): Promise<InterpolacionResponse> {
+  const response = await safeFetch(`${CALC_URL}/calc/interpolar`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const detail = await parseErrorDetail(response);
+    throw new Error(`No se pudo interpolar: ${detail}`);
+  }
+
+  return (await response.json()) as InterpolacionResponse;
 }
