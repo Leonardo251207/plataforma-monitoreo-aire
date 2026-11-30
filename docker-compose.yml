@@ -19,5 +19,51 @@ services:
       timeout: 5s
       retries: 10
 
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: aire_backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-aire_admin}:${POSTGRES_PASSWORD:-aire_secret_dev}@postgres:5432/${POSTGRES_DB:-monitoreo_aire}?schema=public
+      JWT_SECRET: ${JWT_SECRET:-cambia_este_secreto_en_produccion_2026}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173,http://localhost:8080}
+      CALC_ENGINE_URL: http://calc-engine:8000
+    ports:
+      - "${PORT:-4000}:4000"
+
+  calc-engine:
+    build:
+      context: ./calc-engine
+      dockerfile: Dockerfile
+    container_name: aire_calc_engine
+    restart: unless-stopped
+    environment:
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173,http://localhost:8080}
+    ports:
+      - "${CALC_PORT:-8000}:8000"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:4000/api/v1}
+        VITE_CALC_URL: ${VITE_CALC_URL:-http://localhost:8000/api/v1/calc}
+        VITE_USE_MOCK: "false"
+    container_name: aire_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+      - calc-engine
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+
 volumes:
   aire_pgdata:

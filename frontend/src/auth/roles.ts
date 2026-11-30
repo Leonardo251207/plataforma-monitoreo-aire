@@ -14,6 +14,7 @@ export const NAV_ITEMS: NavItem[] = [
   { path: '/estaciones', label: 'Estaciones', roles: ['Administrador'], tarea: 'T07' },
   { path: '/captura', label: 'Captura de datos', roles: ['Administrador', 'Tecnico'], tarea: 'T08' },
   { path: '/mapas-contaminacion', label: 'Mapas de contaminación', roles: ['Administrador', 'Analista', 'Consulta'], tarea: 'T11' },
+  { path: '/terreno-3d', label: 'Terreno 3D', roles: ['Administrador', 'Analista', 'Consulta'], tarea: 'T13' },
   { path: '/zonas-criticas', label: 'Zonas críticas', roles: ['Administrador', 'Analista', 'Consulta'], tarea: 'T14' },
   { path: '/comparacion', label: 'Comparación temporal', roles: ['Administrador', 'Analista'], tarea: 'T15' },
 ];

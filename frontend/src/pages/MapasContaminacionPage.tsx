@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MapContainer, Marker, Popup, TileLayer, useMapEvents } from 'react-leaflet';
 import HeatLayer from '../components/HeatLayer';
-import { Clock, Info, TriangleAlert } from 'lucide-react';
+import { Clock, Download, Info, TriangleAlert } from 'lucide-react';
+import { api } from '../api/client';
+import { USE_MOCK } from '../config';
 import { getEstaciones, getUmbrales, type Umbral } from '../api/monitoring';
 import { datosParaInterpolar, interpolar, type DatosEstaciones } from '../api/interpolation';
 import type { Contaminante, EstacionMonitoreo, MetodoInterpolacion } from '../types/contracts';
 import type { Celda, InterpolacionResponse } from '../types/interpolation';
 import { contLabel, nivelLabel } from '../utils/labels';
 import { bubbleIcon, fmtValor, nivelDe } from '../utils/colors';
-import { CONTAMINANTES, fechaCorta, localInputToIso, nowLocalInput, unidadDefault, unidadLabel } from '../utils/capture';
+import { CONTAMINANTES, descargarBlob, fechaCorta, localInputToIso, nowLocalInput, unidadDefault, unidadLabel } from '../utils/capture';
 
 const CENTRO: [number, number] = [19.42, -99.12];
 interface Sonda { lat: number; lon: number; valor: number; varianza?: number | null }
@@ -45,7 +47,35 @@ export default function MapasContaminacionPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [sonda, setSonda] = useState<Sonda | null>(null);
+  const [exportando, setExportando] = useState<'PNG' | 'PDF' | null>(null);
   const seq = useRef(0);
+
+  async function exportarMapa(formato: 'PNG' | 'PDF') {
+    if (USE_MOCK) {
+      setError('La exportación de mapas PNG/PDF requiere el backend activo.');
+      return;
+    }
+    setExportando(formato);
+    setError('');
+    try {
+      const muestraCeldas = celdas.slice(0, 400).map((c) => ({
+        latitud: c.latitud,
+        longitud: c.longitud,
+        valorEstimado: c.valorEstimado,
+      }));
+      const { blob, filename } = await api.postBlob('/reportes/exportar-mapa', {
+        contaminante: cont,
+        formato,
+        titulo: `Mapa ${contLabel(cont)} (${metodo}) - ${fechaCorta(localInputToIso(fecha))}`,
+        celdasInterpoladas: muestraCeldas,
+      });
+      descargarBlob(blob, filename);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Error al exportar mapa');
+    } finally {
+      setExportando(null);
+    }
+  }
 
   useEffect(() => { getEstaciones(true).then(setEstaciones).catch((e) => setError(e.message)); }, []);
   useEffect(() => { getUmbrales(cont).then(setUmbrales).catch((e) => setError(e.message)); }, [cont]);
@@ -158,6 +188,14 @@ export default function MapasContaminacionPage() {
             <div className="notice warn"><TriangleAlert size={16} /> Sin medición hasta esa fecha: {datos.sinDatos.join(', ')}.</div>
           )}
           <p className="muted small">Haz clic en el mapa para ver el valor estimado en ese punto.</p>
+          <div style={{ display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap' }}>
+            <button className="secondary sm" disabled={exportando !== null} onClick={() => exportarMapa('PNG')}>
+              <Download size={14} /> {exportando === 'PNG' ? 'Exportando…' : 'Exportar PNG'}
+            </button>
+            <button className="secondary sm" disabled={exportando !== null} onClick={() => exportarMapa('PDF')}>
+              <Download size={14} /> {exportando === 'PDF' ? 'Exportando…' : 'Exportar PDF'}
+            </button>
+          </div>
         </aside>
       </div>
     </div>

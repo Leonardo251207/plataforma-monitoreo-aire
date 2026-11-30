@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Map, Users, RadioTower, ClipboardList, Layers, TriangleAlert, GitCompareArrows, LogOut, Menu, X, Wind } from 'lucide-react';
+import { Map, Users, RadioTower, ClipboardList, Layers, Mountain, TriangleAlert, GitCompareArrows, LogOut, Menu, X, Wind } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { navForRole } from '../auth/roles';
 import { rolLabel } from '../utils/labels';
 
 const ICONS: Record<string, typeof Map> = {
   '/mapa': Map, '/usuarios': Users, '/estaciones': RadioTower, '/captura': ClipboardList,
-  '/mapas-contaminacion': Layers, '/zonas-criticas': TriangleAlert, '/comparacion': GitCompareArrows,
+  '/mapas-contaminacion': Layers, '/terreno-3d': Mountain, '/zonas-criticas': TriangleAlert, '/comparacion': GitCompareArrows,
 };
 
 export default function Layout() {

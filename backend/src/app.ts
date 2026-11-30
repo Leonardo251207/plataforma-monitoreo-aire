@@ -48,10 +48,19 @@ export function createApp(deps: AppDependencies = {}) {
   const reportService = new ReportService(monitoringRepo, reportRepo);
   const requireAuth = createAuthMiddleware(jwtSecret, blacklist, userRepo);
 
+  const rawCors = (deps.corsOrigin ?? env.corsOrigin).trim() || 'http://localhost:5173';
+  const corsOrigins =
+    rawCors === '*'
+      ? true
+      : rawCors
+          .split(',')
+          .map((o) => o.trim())
+          .filter(Boolean);
+
   app.use(
     cors({
-      origin: deps.corsOrigin ?? env.corsOrigin,
-      credentials: true,
+      origin: corsOrigins,
+      credentials: rawCors !== '*',
     })
   );
   app.use(express.json({ limit: '5mb' }));

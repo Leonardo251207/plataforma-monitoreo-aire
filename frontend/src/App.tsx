@@ -10,10 +10,19 @@ import UsuariosPage from './pages/UsuariosPage';
 import EstacionesPage from './pages/EstacionesPage';
 import CapturaPage from './pages/captura/CapturaPage';
 import MapasContaminacionPage from './pages/MapasContaminacionPage';
+import Terreno3DPage from './pages/Terreno3DPage';
 import ZonasCriticasPage from './pages/ZonasCriticasPage';
 import ComparacionPage from './pages/comparacion/ComparacionPage';
 
-const PAGES: Record<string, JSX.Element> = { '/usuarios': <UsuariosPage />, '/estaciones': <EstacionesPage />, '/captura': <CapturaPage />, '/mapas-contaminacion': <MapasContaminacionPage />, '/zonas-criticas': <ZonasCriticasPage />, '/comparacion': <ComparacionPage /> };
+const PAGES: Record<string, JSX.Element> = {
+  '/usuarios': <UsuariosPage />,
+  '/estaciones': <EstacionesPage />,
+  '/captura': <CapturaPage />,
+  '/mapas-contaminacion': <MapasContaminacionPage />,
+  '/terreno-3d': <Terreno3DPage />,
+  '/zonas-criticas': <ZonasCriticasPage />,
+  '/comparacion': <ComparacionPage />,
+};
 
 export default function App() {
   const { user, loading } = useAuth();
