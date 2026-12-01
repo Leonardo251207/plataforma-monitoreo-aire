@@ -16,7 +16,7 @@ Navegador ──HTTPS──▶ https://<frontend>.sslip.io
                                                                  └─ /api/v1/{calc,dem,geo}/*
 ```
 
-- **EC2**: Ubuntu 24.04, `t3.micro` (con swap de 2 GB) o `t3.small`.
+- **EC2**: Ubuntu 24.04, `t3.micro` (con swap de 1 GB) o `t3.small`.
 - **Contenedores**: `calc-engine` (Python 3.12 + uvicorn) y `caddy` (TLS).
 - **Persistencia**: volumen Docker `calc_data` montado en `/app/data` (DEMs).
 - **Puertos**: 22 (SSH, solo tu IP), 80 y 443 (públicos). El 8000 no se expone.
@@ -58,7 +58,7 @@ bash deploy/aws-ec2-deploy-t18.sh
 
 El script:
 
-1. Crea swap si la instancia tiene menos de 2.5 GB de RAM.
+1. Crea swap de 1 GB si la instancia tiene menos de 2.5 GB de RAM.
 2. Instala Docker y Compose si faltan.
 3. Clona/actualiza la rama indicada.
 4. Deriva `DOMAIN=calc.<ip>.sslip.io` y verifica que resuelva a la instancia.
@@ -165,7 +165,7 @@ Con eso quedan funcionando:
 | `health` no responde | Caddy aún emitiendo certificado | Esperar 2 min; `sudo docker logs --tail 80 aire_calc_caddy` |
 | Error ACME / sin certificado | Puertos 80/443 cerrados o DNS no apunta a la IP | Revisar Security Group y Elastic IP |
 | `502` desde el frontend | `CALC_UPSTREAM` incorrecto o motor caído | `curl` al `/health` del motor; revisar `.env` |
-| OOM / contenedor reiniciándose | `t3.micro` sin swap | Verificar `free -m`; el script crea 2 GB de swap |
+| OOM / contenedor reiniciándose | `t3.micro` sin swap | Verificar `free -m`; el script crea 1 GB de swap |
 | DEM no persiste tras recrear | Volumen no montado | `docker volume ls` debe mostrar `calc-engine-https_calc_data` |
 | Kriging 422 | Menos de 3 estaciones con dato | Usar IDW o más estaciones |
 

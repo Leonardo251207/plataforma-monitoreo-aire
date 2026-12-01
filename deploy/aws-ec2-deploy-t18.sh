@@ -26,12 +26,12 @@ CORS_ORIGIN="${CORS_ORIGIN:-*}"
 
 echo "=== [1/7] Verificando memoria Swap (evita OOM en t3.micro) ==="
 if [ ! -f /swapfile ] && [ "$(free -m | awk '/^Mem:/{print $2}')" -lt 2500 ]; then
-  sudo fallocate -l 2G /swapfile
+  sudo fallocate -l 1G /swapfile
   sudo chmod 600 /swapfile
   sudo mkswap /swapfile
   sudo swapon /swapfile
   echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab >/dev/null
-  echo "Swap de 2GB activada."
+  echo "Swap de 1GB activada (el disco raíz es de 8 GB; 2 GB de swap no caben)."
 else
   echo "Swap ya presente o RAM suficiente."
 fi
@@ -85,6 +85,12 @@ EOT
 cat "$COMPOSE_DIR/.env"
 
 echo "=== [6/7] Construyendo y levantando calc-engine + Caddy ==="
+# El disco raíz por defecto (8 GB) se llena con capas de build antiguas.
+AVAIL_MB="$(df -m /var/lib/docker 2>/dev/null | awk 'NR==2{print $4}' || echo 0)"
+if [ "${AVAIL_MB:-0}" -lt 1500 ]; then
+  echo "Espacio libre bajo (${AVAIL_MB} MB): limpiando caché de build de Docker..."
+  sudo docker builder prune -af >/dev/null
+fi
 sudo docker compose -f "$COMPOSE_DIR/docker-compose.yml" --env-file "$COMPOSE_DIR/.env" up -d --build
 
 echo "Esperando el certificado HTTPS (la primera vez puede tardar ~2 minutos)..."
