@@ -24,6 +24,14 @@ export async function datosParaInterpolar(estaciones: EstacionMonitoreo[], c: Co
   return { puntos, fechas, sinDatos };
 }
 
+/** FastAPI devuelve `detail` como texto (errores de negocio) o como lista de objetos {msg, loc} (422 de validación). */
+function detalleError(data: unknown): string | undefined {
+  const d = (data as { detail?: unknown }).detail;
+  if (typeof d === 'string') return d;
+  if (Array.isArray(d)) return d.map((x) => (x as { msg?: string }).msg ?? JSON.stringify(x)).join('; ');
+  return (data as { error?: string }).error;
+}
+
 export interface OpcionesInterp { metodo: MetodoInterpolacion; resolucionGrid: number; potenciaIdw: number }
 
 export async function interpolar(c: Contaminante, fechaHoraIso: string, puntos: PuntoEstacion[], o: OpcionesInterp): Promise<{ data: InterpolacionResponse; respaldo: boolean }> {
@@ -37,14 +45,15 @@ export async function interpolar(c: Contaminante, fechaHoraIso: string, puntos: 
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
-  // Si el motor de Ian aún no expone /calc/interpolar (404/405/501) o no está levantado, se usa el cálculo local
+  // Si el motor de Ian aún no expone /calc/interpolar (404/405/501/502/503/504) o no está levantado, se usa el cálculo local
   // de respaldo y la interfaz lo avisa con una etiqueta visible.
   const respaldo = () => ({ data: idwLocal(body), respaldo: true });
   let res: Response;
   try { res = await fetch(`${CALC_URL}/interpolar`, { method: 'POST', headers, body: JSON.stringify(body) }); }
   catch { return respaldo(); }
-  if ([404, 405, 501].includes(res.status)) return respaldo();
+  // 502/503/504: el proxy HTTPS (Caddy/nginx) no alcanza al motor, es decir, el motor aún no está desplegado o está caído.
+  if ([404, 405, 501, 502, 503, 504].includes(res.status)) return respaldo();
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(res.status, (data as { detail?: string; error?: string }).detail ?? (data as { error?: string }).error ?? `Error ${res.status} del motor de cálculo`);
+  if (!res.ok) throw new ApiError(res.status, detalleError(data) ?? `Error ${res.status} del motor de cálculo`);
   return { data: data as InterpolacionResponse, respaldo: false };
 }

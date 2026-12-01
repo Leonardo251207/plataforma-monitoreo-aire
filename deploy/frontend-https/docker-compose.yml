@@ -1,0 +1,37 @@
+# Frontend + HTTPS en una instancia EC2 propia (T19).  Uso: ver deploy/aws-ec2-deploy-t19.sh
+services:
+  frontend:
+    build:
+      context: ../..
+      dockerfile: frontend/Dockerfile
+      args:
+        # Las VITE_* se incrustan al construir. Por defecto: backend HTTPS de T17 (llamada directa) y motor vía proxy /calc.
+        VITE_API_URL: ${VITE_API_URL:-https://18-232-216-137.sslip.io/api/v1}
+        VITE_CALC_URL: ${VITE_CALC_URL:-/calc}
+        VITE_USE_MOCK: "false"
+    container_name: aire_frontend
+    restart: unless-stopped
+    expose:
+      - "80"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: aire_caddy
+    restart: unless-stopped
+    depends_on:
+      - frontend
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?Define DOMAIN (p. ej. 3-80-1-2.sslip.io)}
+      API_UPSTREAM: ${API_UPSTREAM:-https://18-232-216-137.sslip.io}
+      CALC_UPSTREAM: ${CALC_UPSTREAM:-http://127.0.0.1:8000}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data      # certificados (no borrar: evita re-emitir y límites de Let's Encrypt)
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

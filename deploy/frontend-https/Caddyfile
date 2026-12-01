@@ -1,0 +1,31 @@
+# Caddy: HTTPS automático (Let's Encrypt) para el sitio + proxy opcional hacia backend (T17) y motor de cálculo (T18).
+# - Modo normal: el navegador llama DIRECTO al backend HTTPS (VITE_API_URL=https://<host>/api/v1); /api aquí no se usa.
+# - Modo "proxy" (si el CORS del backend da problemas): VITE_API_URL=/api/v1 y Caddy reenvía /api al backend.
+# - /calc siempre se reenvía al motor de Ian (HTTP o HTTPS).
+# header_up Host: el servidor de destino atiende por su propio nombre (p. ej. 18-232-216-137.sslip.io), no por el nuestro.
+{$DOMAIN} {
+	encode gzip
+
+	# Importaciones CSV/Excel: el backend acepta hasta 10 MB
+	request_body {
+		max_size 12MB
+	}
+
+	handle /api/* {
+		reverse_proxy {$API_UPSTREAM} {
+			header_up Host {upstream_hostport}
+		}
+	}
+
+	handle /calc/* {
+		rewrite * /api/v1{uri}
+		reverse_proxy {$CALC_UPSTREAM} {
+			header_up Host {upstream_hostport}
+		}
+	}
+
+	# Resto: la SPA (nginx del contenedor frontend, con try_files para React Router)
+	handle {
+		reverse_proxy frontend:80
+	}
+}
