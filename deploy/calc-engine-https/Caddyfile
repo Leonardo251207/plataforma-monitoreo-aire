@@ -1,0 +1,13 @@
+# Caddy: HTTPS automático (Let's Encrypt) para el motor de cálculo (T18).
+# Expone el motor completo en la raíz del subdominio:
+#   /health, /docs, /openapi.json y /api/v1/{calc,dem,geo}/*
+{$DOMAIN} {
+	encode gzip
+
+	# Los DEM aceptan hasta 25 MB en calc-engine; el proxy deja margen.
+	request_body {
+		max_size 30MB
+	}
+
+	reverse_proxy calc-engine:8000
+}
