@@ -65,5 +65,24 @@ services:
     ports:
       - "${FRONTEND_PORT:-8080}:80"
 
+  caddy:
+    image: caddy:2-alpine
+    container_name: aire_caddy_https
+    restart: unless-stopped
+    profiles: ["https"]
+    depends_on:
+      - backend
+    environment:
+      DOMAIN_HTTPS: ${DOMAIN_HTTPS:-18-232-216-137.sslip.io}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
 volumes:
   aire_pgdata:
+  caddy_data:
+  caddy_config:
