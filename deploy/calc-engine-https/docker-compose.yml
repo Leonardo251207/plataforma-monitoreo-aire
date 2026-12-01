@@ -3,8 +3,8 @@
 services:
   calc-engine:
     build:
-      context: ../..
-      dockerfile: calc-engine/Dockerfile
+      context: ../../calc-engine
+      dockerfile: Dockerfile
     container_name: aire_calc_engine
     restart: unless-stopped
     environment:
