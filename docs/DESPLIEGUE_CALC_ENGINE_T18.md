@@ -197,3 +197,26 @@ Con eso quedan funcionando:
 - No borrar los volúmenes `caddy_data` ni `calc_data`.
 - Actualizar: `git pull` + `sudo docker compose ... up -d --build`.
 - Costo aproximado: `t3.micro` dentro de free tier (750 h/mes); tráfico mínimo.
+
+## 10. Estado del despliegue (verificado)
+
+Instancia de Ian, desplegada desde `HVT-IAN/t18-despliegue-calc`:
+
+| Elemento | Valor |
+|---|---|
+| URL pública | `https://calc.23-21-195-46.sslip.io` |
+| Health | `200` → `{"status":"ok","service":"calc-engine"}` |
+| Swagger | `200` en `/docs` y `/openapi.json` |
+| IDW | `200`, 1 600 celdas (40 × 40), `esEstimacion: true` |
+| Kriging | `200`, 1 600 celdas, `modeloVariograma` esférico |
+| DEM + malla 3D | `201` al importar, `200` en `/malla-3d` |
+| Persistencia | La malla sigue disponible tras `docker restart aire_calc_engine` |
+| CORS | Preflight devuelve `access-control-allow-origin: *` |
+
+Notas de la puesta en marcha:
+
+- Los wheels de `rasterio` necesitan `libexpat1`; sin él el contenedor reinicia.
+- El disco raíz por defecto (8 GB) se llena con la caché de build; el script
+  limpia la caché si hay menos de 1.5 GB libres y usa swap de 1 GB.
+- Caddy espera a que el motor esté `healthy` antes de arrancar.
+- `CALC_UPSTREAM` para T19: `https://calc.23-21-195-46.sslip.io`.
