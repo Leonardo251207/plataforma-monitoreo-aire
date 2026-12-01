@@ -29,6 +29,8 @@ services:
       - "443:443"
     environment:
       DOMAIN: ${DOMAIN:?Define DOMAIN (p. ej. calc.3-80-1-2.sslip.io)}
+      # IP pública: permite responder en http://<ip> con la URL correcta.
+      PUBLIC_IP: ${PUBLIC_IP:-}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data      # certificados (no borrar: evita re-emitir y límites de Let's Encrypt)

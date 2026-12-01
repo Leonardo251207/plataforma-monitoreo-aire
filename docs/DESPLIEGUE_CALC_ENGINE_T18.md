@@ -73,6 +73,7 @@ El script:
 
 ```env
 DOMAIN=calc.23-21-195-46.sslip.io
+PUBLIC_IP=23.21.195.46
 CORS_ORIGIN=*
 ```
 

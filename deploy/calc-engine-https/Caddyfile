@@ -14,6 +14,6 @@
 
 # Acceso por IP directa (http://<ip>): el certificado sólo existe para
 # {$DOMAIN}, así que en vez de redirigir a un HTTPS inválido se explica la URL.
-http:// {
+http://{$PUBLIC_IP} {
 	respond "Motor de cálculo 3D / IDW / Kriging (T18) — usa https://{$DOMAIN}/health o https://{$DOMAIN}/docs" 200
 }

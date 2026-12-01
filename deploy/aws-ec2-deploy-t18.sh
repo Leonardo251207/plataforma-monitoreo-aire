@@ -80,6 +80,7 @@ fi
 echo "=== [5/7] Escribiendo $COMPOSE_DIR/.env ==="
 cat > "$COMPOSE_DIR/.env" <<EOT
 DOMAIN=${DOMAIN}
+PUBLIC_IP=${PUBLIC_IP:-}
 CORS_ORIGIN=${CORS_ORIGIN}
 EOT
 cat "$COMPOSE_DIR/.env"
