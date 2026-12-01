@@ -165,7 +165,7 @@
       "get": { "tags": ["RF-02 Terreno 3D"], "summary": "Obtener malla tridimensional del terreno", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Vértices y elevaciones 3D" } } }
     },
     "/estaciones": {
-      "get": { "tags": ["RF-03 Estaciones"], "summary": "Listar estaciones de monitoreo (filtrable por activa)", "responses": { "200": { "description": "Lista de estaciones" } } },
+      "get": { "tags": ["RF-03 Estaciones"], "security": [{ "bearerAuth": [] }], "summary": "Listar estaciones de monitoreo (filtrable por activa)", "responses": { "200": { "description": "Lista de estaciones" } } },
       "post": {
         "tags": ["RF-03 Estaciones"],
         "security": [{ "bearerAuth": [] }],
