@@ -7,6 +7,7 @@ Responsable: **Ian** (`T02`, `T05`, `T09`, `T13`, `T18`).
 - **T05:** Procesamiento y visualización de malla topográfica 3D (`RF-02.2–02.5`).
 - **T09 (implementado):** Interpolación espacial **IDW** y **Kriging Ordinario** (`POST /api/v1/calc/interpolar`).
 - **T13:** Superposición 3D de estaciones y concentraciones + sustento matemático.
+- **T18:** Despliegue del motor en AWS EC2 con Docker + Caddy/HTTPS (ver [guía de despliegue](../docs/DESPLIEGUE_CALC_ENGINE_T18.md)).
 
 ## Instalación y arranque
 
@@ -31,6 +32,20 @@ Desde `calc-engine/`:
 ```powershell
 .\.venv\Scripts\python.exe -m pytest tests -q
 ```
+
+## Despliegue en producción (T18)
+
+El motor se despliega en una EC2 propia con Docker y HTTPS automático:
+
+```bash
+bash deploy/aws-ec2-deploy-t18.sh
+```
+
+- URL resultante: `https://calc.<ip>.sslip.io` (`/health`, `/docs`, `/api/v1/*`).
+- Contenedores: `calc-engine` + `caddy`; volumen `calc_data` para los DEM.
+- Variables: `DOMAIN` y `CORS_ORIGIN` en `deploy/calc-engine-https/.env`.
+- Guía completa, integración con T19 y checklist de pruebas:
+  [`docs/DESPLIEGUE_CALC_ENGINE_T18.md`](../docs/DESPLIEGUE_CALC_ENGINE_T18.md).
 
 ## Endpoints implementados (T02)
 

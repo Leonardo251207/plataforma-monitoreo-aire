@@ -1,0 +1,42 @@
+# Motor de cálculo 3D / IDW / Kriging + HTTPS en una instancia EC2 propia (T18).
+# Uso: ver deploy/aws-ec2-deploy-t18.sh y docs/DESPLIEGUE_CALC_ENGINE_T18.md
+services:
+  calc-engine:
+    build:
+      context: ../../calc-engine
+      dockerfile: Dockerfile
+    container_name: aire_calc_engine
+    restart: unless-stopped
+    environment:
+      # "*" sirve para la demo (sin cookies ni credenciales). Restringir al
+      # dominio del frontend cuando se consuma de forma directa desde el navegador.
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+    volumes:
+      # Persistencia de los DEM importados (app/data/dem/*.json).
+      - calc_data:/app/data
+    expose:
+      - "8000"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: aire_calc_caddy
+    restart: unless-stopped
+    depends_on:
+      calc-engine:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?Define DOMAIN (p. ej. calc.3-80-1-2.sslip.io)}
+      # IP pública: permite responder en http://<ip> con la URL correcta.
+      PUBLIC_IP: ${PUBLIC_IP:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data      # certificados (no borrar: evita re-emitir y límites de Let's Encrypt)
+      - caddy_config:/config
+
+volumes:
+  calc_data:
+  caddy_data:
+  caddy_config:
