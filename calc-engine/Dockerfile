@@ -6,7 +6,12 @@ ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
 COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
+# Dependencias de sistema que los wheels de rasterio/GDAL necesitan en slim
+# (sin libexpat.so.1 el import de rasterio falla y el contenedor reinicia).
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libexpat1 libsqlite3-0 \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
 RUN mkdir -p /app/data/dem
