@@ -22,7 +22,8 @@ services:
     container_name: aire_calc_caddy
     restart: unless-stopped
     depends_on:
-      - calc-engine
+      calc-engine:
+        condition: service_healthy
     ports:
       - "80:80"
       - "443:443"
